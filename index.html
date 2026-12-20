@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Instrumente raten">
+<meta name="theme-color" content="#5c1a24">
+<title>NDR Brass: Instrumente raten</title>
+<meta name="claude:search" content="Eine kleine Quiz-App, in der man Trompete, Horn, Posaune, Tuba und Pauke an Foto und Klang erkennt, wahlweise nur nach Gehör. Nach jeder Antwort erscheinen Steckbrief und Sitzplatz im Orchester. Klassisches, ruhiges Design in Bordeaux mit Serifenschrift, wie ein Konzertprogramm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141011);--paper:light-dark(#f7f5f2,#1e1819);--ink:light-dark(#1d1a1a,#efe9e6);--mute:light-dark(#6a6262,#a89e9c);
+--wine:light-dark(#5c1a24,#3a1017);--wine-ink:#fbf4f2;--line:light-dark(#e2ddd8,#3a3031);--brass:light-dark(#9a7426,#d2ab5e);
+--ok:light-dark(#2f6b3a,#8cc79a);--ok-bg:light-dark(#eaf3ec,#1b2c1f);--bad:light-dark(#9b2c2c,#f0a0a0);--bad-bg:light-dark(#f8e9e9,#351a1a);
+--serif:"Libre Caslon Text",Georgia,"Times New Roman",serif;--sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--wine);color:var(--wine-ink);padding:calc(env(safe-area-inset-top) + 12px) 20px 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+.brand{font:400 13px/1.2 var(--sans);letter-spacing:.02em;opacity:.85}
+.brand b{display:block;font:700 19px/1.2 var(--serif);letter-spacing:0;opacity:1}
+.score{font:400 15px var(--serif);text-align:right;white-space:nowrap}
+.icon{background:none;border:0;color:inherit;min-width:44px;min-height:44px;margin:-6px -10px;display:grid;place-items:center;cursor:pointer;border-radius:8px}
+.icon:focus-visible{outline:2px solid var(--wine-ink)}
+.prog{display:flex;gap:4px;margin-top:10px}
+.prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+.prog i.d{background:var(--wine-ink)}.prog i.c{background:#d9b670}
+main{flex:1;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
+h1{font-size:34px;line-height:1.1}
+h2{font-size:24px;line-height:1.2}
+.kick{font:600 14px var(--sans);color:var(--brass);margin:0 0 6px}
+.lead{color:var(--mute);margin:10px 0 0}
+.rule{border:0;border-top:1px solid var(--line);margin:20px 0}
+.stage{background:#fff;border:1px solid var(--line);border-radius:4px;height:min(42vh,300px);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+.stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ear{display:flex;flex-direction:column;align-items:center;gap:10px;color:#5c1a24;text-align:center;font:italic 17px var(--serif)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:4px;border:1px solid var(--wine);background:var(--wine);color:var(--wine-ink);font:600 17px var(--sans);padding:10px 16px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.listen{background:transparent;color:var(--ink);border-color:var(--line);margin-top:12px}
+:root .btn.listen{color:light-dark(#5c1a24,#efe9e6)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:active{transform:scale(.99)}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.q{font:400 22px/1.25 var(--serif);margin:22px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:10px 16px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:4px;font:400 18px var(--serif)}
+.opt:hover{border-color:var(--mute)}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt small{font:600 13px var(--sans)}
+.hint{margin-top:14px;font-size:15px;color:var(--mute)}
+.linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--brass);font:600 15px var(--sans);text-decoration:underline;text-underline-offset:3px}
+.verdict{font:400 26px/1.2 var(--serif);margin:20px 0 4px}
+.verdict em{color:var(--brass);font-style:italic}
+.cr{font-size:13px;color:var(--mute);margin:8px 0 0}
+.cr a,.src a{color:inherit}
+dl{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+dt{color:var(--mute);padding-right:16px;font-size:14px;padding-top:12px}
+.plan{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px}
+.zone{fill:var(--bg);stroke:var(--line)}.zone.on{fill:#5c1a24;stroke:#5c1a24}
+.zl{font:12px var(--sans);fill:var(--mute)}.zl.on{fill:#fbf4f2;font-weight:600}
+.where{font-size:15px;color:var(--mute);margin:8px 0 0}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:20px 0 calc(env(safe-area-inset-bottom) + 4px);margin-top:8px}
+.modes{display:grid;gap:10px;margin:22px 0}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);min-height:60px;color:var(--ink)}
+.mode b{display:block;font:400 19px var(--serif)}.mode span span{font-size:14px;color:var(--mute)}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center}
+.mode.on{background:#5c1a24;border-color:#5c1a24;color:#fbf4f2}
+.mode.on span span{color:#ecd9d6}
+.mode.on .dot{background:#fbf4f2;border-color:#fbf4f2}
+.mode.on .dot::after{content:"";width:12px;height:7px;border-left:2.5px solid #5c1a24;border-bottom:2.5px solid #5c1a24;transform:translate(0,-2px) rotate(-45deg)}
+.sel{display:inline-block;margin-left:8px;font:600 12px var(--sans);background:#fbf4f2;color:#5c1a24;border-radius:10px;padding:1px 8px;vertical-align:middle}
+:root[data-theme=dark] .mode.on,:root:not([data-theme=light]) .mode.on{outline:2px solid #d2ab5e;outline-offset:-2px}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .mode.on{outline:0}}
+.cast{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;padding:0;list-style:none;font:italic 16px var(--serif);color:var(--mute)}
+.hero{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:20px}
+.hero img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;border:1px solid var(--line);background:#fff;display:block}
+.big{font:400 64px/1 var(--serif);margin:12px 0 0}
+.big small{font-size:24px;color:var(--mute)}
+.recap{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}
+.recap li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font:400 17px var(--serif)}
+.recap li span{font:600 14px var(--sans)}.recap .y{color:var(--ok)}.recap .n{color:var(--bad)}
+.src{margin-top:24px;font-size:13px;color:var(--mute)}.src summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.src ul{padding-left:18px;margin:6px 0}.src li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="bar"><div class="brand">NDR Brass<b>Instrumente raten</b></div><div id="hd" class="score"></div></div><div id="pg"></div></header>
+<main id="app"><p>Wird geladen …</p></main>
+</div>
+<script>
+{
+var D={
+trompete:{a:'die',n:'Trompete',z:'tr',hint:'Sehr hoch und strahlend, das kleinste und höchste Blechinstrument hier.',
+f:[['Tonlage','hoch, hell und strahlend'],['Rohr','ca. 1,5 m, dreifach gewunden'],['Technik','drei Ventile ändern die Rohrlänge'],['Rolle','Melodie, Fanfaren, Glanzlichter']],
+p:'Hinten in der Mitte, rechts neben den Hörnern.'},
+horn:{a:'das',n:'Horn',z:'hr',hint:'Rund gewunden, der Schalltrichter zeigt nach hinten. Der Klang ist weich und warm.',
+f:[['Tonlage','mittel bis tief, rund und warm'],['Rohr','ca. 3,7 m, kreisförmig gewunden'],['Technik','Ventile mit der linken Hand, die rechte steckt im Schalltrichter'],['Rolle','Brücke zwischen Holz und Blech, Melodie und Harmonie']],
+p:'Hinten links von der Mitte, direkt hinter den Holzbläsern.'},
+posaune:{a:'die',n:'Posaune',z:'po',hint:'Hier gibt es keine Ventile, sondern einen langen Zug, der vor und zurück geschoben wird.',
+f:[['Tonlage','mittel bis tief, kraftvoll'],['Rohr','ca. 2,7 m, gerade mit U-Bogen'],['Technik','Zug statt Ventile, dadurch Glissando möglich'],['Rolle','Fundament und Feierlichkeit, Choräle']],
+p:'Hinten rechts, neben den Trompeten.'},
+tuba:{a:'die',n:'Tuba',z:'tu',hint:'Das tiefste und größte Blechblasinstrument, der Schalltrichter zeigt nach oben.',
+f:[['Tonlage','sehr tief, voll und dunkel'],['Rohr','bis zu ca. 5 m, eng gewunden'],['Technik','vier bis fünf Ventile'],['Rolle','Bassfundament des ganzen Blechs']],
+p:'Ganz hinten rechts außen.'},
+pauke:{a:'die',n:'Pauke',z:'pa',hint:'Kein Blech: ein Kessel mit Fell, dessen Tonhöhe per Pedal verstellt wird.',
+f:[['Tonlage','bestimmte Töne, tief bis mittel'],['Bauart','Kupferkessel mit Fell, Pedal stimmt um'],['Technik','Schlägel, Wirbel, Akzente'],['Rolle','Rhythmus und Dramatik, im Blechensemble als Begleitung']],
+p:'Ganz hinten in der Mitte, hinter dem Blech.'}
+};
+var CR={"trompete": {"pa": "Yamaha Corporation", "pl": "CC BY-SA 4.0", "pu": "https://creativecommons.org/licenses/by-sa/4.0/", "pf": "Yamaha_Trumpet_YTR-8335LA_crop.jpg", "sa": "DrTrumpet", "sl": "CC BY-SA 4.0", "su": "https://creativecommons.org/licenses/by-sa/4.0/", "sf": "Flaggenparade_der_deutschen_Bundeswehr,_Trompetensignal_(Studio).ogg", "sd": "Trompetensignal, gekürzt"}, "horn": {"pa": "BenP", "pl": "CC BY 2.5", "pu": "https://creativecommons.org/licenses/by/2.5/", "pf": "French_horn_front.png", "sa": "AdamYawe", "sl": "CC0", "su": "https://creativecommons.org/publicdomain/zero/1.0/", "sf": "Pararira_v1_-_Horn_1_No_Mute_(D).wav", "sd": "kurze Hornphrase"}, "posaune": {"pa": "Esolomon", "pl": "gemeinfrei", "pu": "", "pf": "Posaune.jpg", "sa": "Nicholas Brosowsky, tonejs-instruments (VSCO 2)", "sl": "CC BY 3.0", "su": "https://creativecommons.org/licenses/by/3.0/", "sf": "", "sl2": "", "sd": "vier Töne, zusammengeschnitten", "surl": "https://github.com/nbrosowsky/tonejs-instruments"}, "tuba": {"pa": "Yamaha Corporation", "pl": "CC BY-SA 4.0", "pu": "https://creativecommons.org/licenses/by-sa/4.0/", "pf": "Yamaha_Bass_tuba_YFB-822.tif", "sa": "AntoineVE", "sl": "gemeinfrei", "su": "", "sf": "Tuba-range-C-low.ogg", "sd": "tiefe Tonleiter"}, "pauke": {"pa": "eingesandt", "pl": "mit Erlaubnis verwendet", "pu": "", "pf": "", "sa": "Schrauber5", "sl": "CC BY-SA 4.0", "su": "https://creativecommons.org/licenses/by-sa/4.0/", "sf": "Timpani_F_major_triad.ogg", "sd": "F-Dur-Dreiklang"}};
+var C='https://commons.wikimedia.org/wiki/File:';
+var K=Object.keys(D);
+var st={scr:'start',mode:'sehen',Q:[],i:0,s:0,done:false,sel:null,hint:false,res:[]};
+var au=null;
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function lk(a,f,u){if(!f&&!u)return esc(a);return '<a href="'+esc(u||C+encodeURI(f))+'" target="_blank" rel="noopener">'+esc(a)+'</a>'}
+function lic(l,u){return u?'<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>':l}
+function stop(){if(au){au.pause();au=null}}
+function play(k,b){stop();au=new Audio('media/'+k+'.mp3');var t=b.innerHTML;b.textContent='Spielt …';au.onended=function(){b.innerHTML=t};var p=au.play();if(p&&p.catch)p.catch(function(){b.textContent='Ton konnte nicht abgespielt werden'})}
+var SPK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+function plan(a){
+ function r(id,x,y,w,h,l){var on=a===id;return '<rect class="zone'+(on?' on':'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3"/><text class="zl'+(on?' on':'')+'" x="'+(x+w/2)+'" y="'+(y+h/2+4)+'" text-anchor="middle">'+l+'</text>'}
+ return '<svg width="100%" viewBox="0 0 380 170" role="img"><title>Sitzplan im Orchester</title>'
+ +r('pa',140,6,100,24,'Pauke')+r('hr',24,36,78,34,'Horn')+r('tr',108,36,86,34,'Trompete')+r('po',200,36,80,34,'Posaune')+r('tu',286,36,72,34,'Tuba')
+ +r('hb',90,76,200,30,'Holzbläser')+r('st',24,112,332,30,'Streicher')+'<circle cx="190" cy="156" r="7" class="zone"/><text class="zl" x="204" y="160">Dirigent</text></svg>'}
+function sources(){return '<details class="src"><summary>Bild- und Tonquellen</summary><p>Fotos und Klänge stammen von Wikimedia Commons, der Posaunenklang aus der freien Sammlung tonejs-instruments, das Pauken-Foto wurde eingesandt. Klänge gekürzt, Fotos verkleinert.</p><ul>'+K.map(function(k){var c=CR[k];return '<li><b>'+D[k].n+'</b>: Foto '+lk(c.pa,c.pf)+', '+lic(c.pl,c.pu)+(c.sa?'; Klang '+lk(c.sa,c.sf,c.surl)+', '+lic(c.sl,c.su):'')+'</li>'}).join('')+'</ul></details>'}
+function shuf(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+function hdr(){
+ var h=document.getElementById('hd'),p=document.getElementById('pg');
+ if(st.scr==='q'){h.innerHTML='Runde '+(st.i+1)+' von '+st.Q.length+' <button class="icon" id="home" aria-label="Zum Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  p.innerHTML='<div class="prog" aria-hidden="true">'+st.Q.map(function(_,j){return '<i class="'+(j<st.i||(j===st.i&&st.done)?'d':j===st.i?'c':'')+'"></i>'}).join('')+'</div>'}
+ else{h.innerHTML='';p.innerHTML=''}
+}
+function vStart(){
+ return '<p class="kick">Ein Quiz in fünf Runden</p><h1>Welches Instrument spielt hier?</h1>'
+ +'<p class="lead">Erkenne die Instrumente eines Blechbläserensembles an Bild und Klang. Nach jeder Antwort erfährst du, wie das Instrument funktioniert und wo es im Orchester sitzt.</p>'
+ +'<div class="hero" aria-hidden="true">'+K.map(function(k){return '<img src="media/'+k+'.jpg" alt="">'}).join('')+'</div>'
+ +'<ul class="cast">'+K.map(function(k){return '<li>'+D[k].n+'</li>'}).join('')+'</ul>'
+ +'<div class="modes" role="radiogroup" aria-label="Spielart">'
+ +[['sehen','Sehen und hören','Foto und Klangbeispiel, der leichte Einstieg.'],['hoeren','Nur hören','Kein Foto, du erkennst das Instrument allein am Klang.']].map(function(m){var on=st.mode===m[0];return '<button class="mode'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-m="'+m[0]+'"><span class="dot"></span><span><b>'+m[1]+'</b><span>'+m[2]+'</span></span></button>'}).join('')+'</div>'
+ +'<div class="foot"><button class="btn" id="go">Quiz beginnen</button></div>'+sources()}
+function vQ(){
+ var k=st.Q[st.i],d=D[k],c=CR[k],show=st.done||st.mode==='sehen'||!c.sa,h='';
+ h+='<div class="stage">'+(show?'<img src="media/'+k+'.jpg" alt="'+(st.done?'Foto: '+d.n:'Foto eines Instruments')+'">':'<div class="ear">'+SPK.replace(/20/g,'48')+'Hör genau hin.</div>')+'</div>';
+ h+='<button class="btn listen" id="pl"'+(c.sa?'':' disabled')+'>'+SPK+(c.sa?'Klangbeispiel anhören':'Klangbeispiel folgt noch')+'</button>';
+ if(!st.done){
+  h+='<p class="q">Welches Instrument ist das?</p><div class="opts">'+K.map(function(o){return '<button class="opt" data-k="'+o+'">'+D[o].n+'</button>'}).join('')+'</div>';
+  h+='<div class="hint">'+(st.hint?d.hint:'<button class="linkbtn" id="hb">Hinweis anzeigen</button>')+'</div>';
+ }else{
+  var ok=st.sel===k;
+  h+='<p class="verdict">'+(ok?'Richtig, das ist '+d.a+' <em>'+d.n+'</em>.':'Das war '+d.a+' <em>'+d.n+'</em>.')+'</p>';
+  if(!ok)h+='<p class="where" style="margin-top:0">Deine Antwort: '+D[st.sel].n+'</p>';
+  h+='<p class="cr">Foto: '+lk(c.pa,c.pf)+', '+lic(c.pl,c.pu)+(c.sa?' · Klang: '+lk(c.sa,c.sf,c.surl)+' ('+c.sd+'), '+lic(c.sl,c.su):'')+'</p>';
+  h+='<dl>'+d.f.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>';
+  h+='<div class="plan"><h3 style="font-size:17px;margin:0 0 8px">Sitzplatz im Orchester</h3>'+plan(d.z)+'<p class="where">'+d.p+'</p></div>';
+  h+='<div class="foot"><button class="btn" id="nx">'+(st.i+1<st.Q.length?'Nächstes Instrument':'Ergebnis ansehen')+'</button></div>';
+ }
+ return h}
+function vEnd(){
+ var n=st.Q.length,s=st.s;
+ return '<p class="kick">Ergebnis</p><h1>'+(s===n?'Bravo!':s>=3?'Sehr gut gehört.':'Noch eine Runde?')+'</h1>'
+ +'<p class="big">'+s+' <small>von '+n+' richtig</small></p>'
+ +'<p class="lead">'+(s===n?'Du erkennst jedes Instrument des Ensembles.':s>=3?'Die meisten Instrumente hast du sicher erkannt.':'Mit jeder Runde sitzt es besser.')+'</p>'
+ +'<ul class="recap">'+st.Q.map(function(k,j){var y=st.res[j];return '<li>'+D[k].n+'<span class="'+(y?'y':'n')+'">'+(y?'richtig':'falsch')+'</span></li>'}).join('')+'</ul>'
+ +'<div class="foot" style="display:grid;gap:10px"><button class="btn" id="rs">Nochmal spielen</button><button class="btn ghost" id="home2">Zum Start</button></div>'+sources()}
+function $(i){return document.getElementById(i)}
+function start(){stop();st.Q=shuf(K);st.i=0;st.s=0;st.done=false;st.sel=null;st.hint=false;st.res=[];st.scr='q';render(true)}
+function home(){stop();st.scr='start';render(true)}
+function render(top){
+ hdr();var a=$('app');
+ a.innerHTML=st.scr==='start'?vStart():st.scr==='q'?vQ():vEnd();
+ if(top)window.scrollTo(0,0);
+ var x;
+ if(x=$('home'))x.onclick=home;if(x=$('home2'))x.onclick=home;
+ if(x=$('go'))x.onclick=start;if(x=$('rs'))x.onclick=start;
+ a.querySelectorAll('.mode').forEach(function(b){b.onclick=function(){st.mode=b.getAttribute('data-m');render()}});
+ if(st.scr==='q'){
+  var k=st.Q[st.i];
+  if(x=$('pl'))x.onclick=function(){play(k,this)};
+  if(x=$('hb'))x.onclick=function(){st.hint=true;render()};
+  a.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){st.sel=b.getAttribute('data-k');var ok=st.sel===k;if(ok)st.s++;st.res[st.i]=ok;st.done=true;render()}});
+  if(x=$('nx'))x.onclick=function(){stop();if(st.i+1<st.Q.length){st.i++;st.done=false;st.hint=false;st.sel=null;st.scr='q'}else st.scr='end';render(true)};
+ }
+}
+var hot=window.claude&&window.claude.hot;
+function boot(data){if(data&&data.scr){for(var p in data)st[p]=data[p]}render()}
+if(hot&&hot.snapshot)hot.snapshot(function(){return st});
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
